@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UDI服务平台</title>
+    <!-- 使用CDN资源，但添加备用方案注释 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- 备用方案：<link href="fonts/noto-sans-sc.css" rel="stylesheet"> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 备用方案：<link rel="stylesheet" href="css/font-awesome.min.css"> -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 备用方案：<script src="js/tailwind.min.js"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 备用方案：<script src="js/chart.min.js"></script> -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0EADB7',
+                        secondary: '#4573F5',
+                        neutral: '#f8f8f8',
+                        'neutral-dark': '#e9eef3',
+                        success: '#34C759',
+                        warning: '#FF9500',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'Helvetica Neue', 'Helvetica', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* 登录页面样式 */
+        .login-container {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-box {
+            display: flex;
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+        
+        .login-banner {
+            flex: 1;
+            background: linear-gradient(rgba(26, 41, 128, 0.8), rgba(38, 208, 206, 0.8)), 
+                        url('https://images.unsplash.com/photo-1586769852836-bc069f19e1b6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80') no-repeat center center;
+            background-size: cover;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-banner::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .login-banner::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -80px;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .login-banner h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .login-banner p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 80%;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .login-features {
+            margin-top: 30px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .login-features div {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .login-features i {
+            background: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .login-section {
+            width: 400px;
+            padding: 50px 40px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-logo h2 {
+            color: #1a2980;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .login-logo p {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .login-form .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 15px;
+            color: #777;
+            font-size: 16px;
+        }
+        
+        .input-with-icon .eye-icon {
+            left: auto;
+            right: 15px;
+            cursor: pointer;
+        }
+        
+        .input-with-icon input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e1e5ee;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .input-with-icon input:focus {
+            border-color: #1a2980;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 41, 128, 0.1);
+        }
+        
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .remember {
+            display: flex;
+            align-items: center;
+        }
+        
+        .remember input {
+            margin-right: 8px;
+            accent-color: #1a2980;
+        }
+        
+        .forgot-password {
+            color: #1a2980;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+        
+        .login-btn {
+            background: linear-gradient(to right, #1a2980, #26d0ce);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(38, 208, 206, 0.3);
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(38, 208, 206, 0.4);
+        }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #777;
+        }
+        
+        .login-footer a {
+            color: #1a2980;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 900px) {
+            .login-box {
+                flex-direction: column;
+            }
+            
+            .login-section {
+                width: 100%;
+            }
+            
+            .login-banner {
+                padding: 30px;
+            }
+        }
+        
+        /* 主页面样式 */
+        .main-app {
+            display: none;
+            height: 100vh;
+            background: #f8f8f8;
+        }
+        
+        .menu-active {
+            background-color: rgba(14, 173, 183, 0.1);
+            color: #0EADB7;
+            border-left: 4px solid #0EADB7;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        }
+        
+        .compact-stat-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 16px;
+        }
+        
+        .quick-access-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .quick-access-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        }
+        
+        .tab-active {
+            background-color: rgba(14, 173, 183, 0.1);
+            color: #0EADB7;
+        }
+        
+        .chart-container {
+            height: 260px;
+            position: relative;
+        }
+        
+        .notification-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-badge {
+            min-width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 12px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            overflow: hidden;
+        }
+        
+        .progress-value {
+            height: 100%;
+            background: #0EADB7;
+        }
+        
+        .sidebar-menu li > a {
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-menu li > a:hover {
+            background-color: rgba(14, 173, 183, 0.05);
+        }
+        
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .submenu.open {
+            max-height: 500px;
+        }
+        
+        .tab-item {
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tab-item:hover {
+            background-color: rgba(14, 173, 183, 0.15);
+        }
+        
+        .tab-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0 4px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="login-page" class="login-container">
+        <div class="login-box">
+            <div class="login-banner">
+                <h1>UDI服务平台</h1>
+                <p>医疗器械唯一标识全程管理解决方案，助力医疗器械企业提升质量管理水平</p>
+                
+                <div class="login-features">
+                    <div>
+                        <i class="fas fa-shield-alt"></i>
+                        <span>安全合规的数据管理</span>
+                    </div>
+                    <div>
+                        <i class="fas fa-barcode"></i>
+                        <span>全流程UDI标识管理</span>
+                    </div>
+                    <div>
+                        <i class="fas fa-chart-line"></i>
+                        <span>实时数据监控与分析</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="login-section">
+                <div class="login-logo">
+                    <h2>UDI服务平台</h2>
+                    <p>欢迎回来，请登录您的账户</p>
+                </div>
+                
+                <form class="login-form">
+                    <div class="form-group">
+                        <label for="username">手机号</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="username" placeholder="请输入手机号" value="A 18803112912">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">密码</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" placeholder="请输入密码" value="6********">
+                            <i class="fas fa-eye eye-icon" id="togglePassword"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="login-options">
+                        <div class="remember">
+                            <input type="checkbox" id="remember" checked>
+                            <label for="remember">记住密码</label>
+                        </div>
+                        <a href="#" class="forgot-password">忘记密码?</a>
+                    </div>
+                    
+                    <button type="button" class="login-btn" id="login-button">登 录</button>
+                </form>
+                
+                <div class="login-footer">
+                    <p>还没有账户? <a href="#" id="register-link" class="text-primary font-medium">立即注册</a> | <a href="#" id="help-center-link" class="text-primary font-medium">帮助中心</a></p>
+                    <p>© 2025 UDI服务平台. 保留所有权利</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册模态框 -->
+    <div id="register-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 overflow-hidden">
+            <div class="p-5 border-b flex justify-between items-center">
+                <h3 class="text-xl font-semibold">用户注册</h3>
+                <button id="close-register" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-5">
+                <form id="register-form">
+                    <div class="mb-4">
+                        <label for="register-phone" class="block text-sm font-medium text-gray-700 mb-1">手机号</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="register-phone" placeholder="请输入手机号" required class="w-full px-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-code" class="block text-sm font-medium text-gray-700 mb-1">验证码</label>
+                        <div class="flex gap-2">
+                            <div class="input-with-icon flex-1">
+                                <i class="fas fa-code"></i>
+                                <input type="text" id="register-code" placeholder="请输入验证码" required class="w-full px-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+                            <button type="button" id="send-code" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors whitespace-nowrap">获取验证码</button>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-password" class="block text-sm font-medium text-gray-700 mb-1">设置密码</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="register-password" placeholder="请设置密码" required class="w-full px-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <i class="fas fa-eye eye-icon" id="toggle-register-password"></i>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-confirm-password" class="block text-sm font-medium text-gray-700 mb-1">确认密码</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="register-confirm-password" placeholder="请确认密码" required class="w-full px-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <i class="fas fa-eye eye-icon" id="toggle-register-confirm-password"></i>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" required class="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded">
+                            <span class="ml-2 text-sm text-gray-600">我已阅读并同意<a href="#" class="text-primary hover:underline">用户协议</a>和<a href="#" class="text-primary hover:underline">隐私政策</a></span>
+                        </label>
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors font-medium">立即注册</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帮助中心模态框 -->
+    <div id="help-center-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl mx-4 max-h-[90vh] overflow-hidden flex flex-col">
+            <div class="p-5 border-b flex justify-between items-center">
+                <h3 class="text-xl font-semibold">帮助中心</h3>
+                <button id="close-help-center" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-5">
+                <div class="mb-6">
+                    <h4 class="text-lg font-medium mb-3">常见问题</h4>
+                    <div class="space-y-3">
+                        <div class="border rounded-md overflow-hidden">
+                            <button class="w-full px-4 py-3 text-left bg-gray-50 hover:bg-gray-100 flex justify-between items-center" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                                <span>如何注册账号？</span>
+                                <i class="fas fa-chevron-down transition-transform"></i>
+                            </button>
+                            <div class="px-4 py-3 bg-white hidden">
+                                <p class="text-gray-700">点击登录页面的"立即注册"按钮，填写手机号、验证码和密码，阅读并同意用户协议和隐私政策后，点击"立即注册"即可。</p>
+                            </div>
+                        </div>
+                        <div class="border rounded-md overflow-hidden">
+                            <button class="w-full px-4 py-3 text-left bg-gray-50 hover:bg-gray-100 flex justify-between items-center" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                                <span>忘记密码怎么办？</span>
+                                <i class="fas fa-chevron-down transition-transform"></i>
+                            </button>
+                            <div class="px-4 py-3 bg-white hidden">
+                                <p class="text-gray-700">在登录页面点击"忘记密码"，输入手机号获取验证码，设置新密码即可。</p>
+                            </div>
+                        </div>
+                        <div class="border rounded-md overflow-hidden">
+                            <button class="w-full px-4 py-3 text-left bg-gray-50 hover:bg-gray-100 flex justify-between items-center" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                                <span>如何使用UDI服务平台？</span>
+                                <i class="fas fa-chevron-down transition-transform"></i>
+                            </button>
+                            <div class="px-4 py-3 bg-white hidden">
+                                <p class="text-gray-700">登录后，您可以通过左侧菜单访问产品管理、包装管理、标签管理等功能模块，根据系统引导完成UDI相关操作。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-medium mb-3">联系我们</h4>
+                    <p class="text-gray-700 mb-2">全国服务热线：4008-699-766</p>
+                    <p class="text-gray-700">工作时间：周一至周五 9:00-18:00</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主页面 -->
+    <div id="main-page" class="main-app">
+        <!-- 侧边栏 -->
+        <aside class="w-64 bg-white shadow-md h-full flex flex-col z-10">
+            <div class="p-4 border-b flex items-center gap-3">
+                <div class="bg-primary w-10 h-10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-barcode text-white text-xl"></i>
+                </div>
+                <span class="text-xl font-semibold text-gray-800">UDI服务平台</span>
+            </div>
+            <nav class="flex-1 overflow-y-auto p-2 sidebar-menu">
+                <ul>
+                    <li class="mb-1">
+                        <a href="#" class="flex items-center gap-3 p-3 rounded-md menu-active">
+                            <i class="fas fa-home text-gray-500"></i>
+                            <span>首页</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 产品管理 -->
+                    <li class="mb-1">
+                        <a href="#" class="flex items-center justify-between p-3 rounded-md hover:bg-gray-100 transition-colors menu-toggle">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-box text-gray-500"></i>
+                                <span>产品管理</span>
+                            </div>
+                            <i class="fas fa-chevron-down text-xs text-gray-400"></i>
+                        </a>
+                        <ul class="pl-10 submenu">
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">产品标识DI</a></li>
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">生产标识PI</a></li>
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">UDI数据查询</a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 包装管理 -->
+                    <li class="mb-1">
+                        <a href="#" class="flex items-center justify-between p-3 rounded-md hover:bg-gray-100 transition-colors menu-toggle">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-cubes text-gray-500"></i>
+                                <span>包装管理</span>
+                            </div>
+                            <i class="fas fa-chevron-down text-xs text-gray-400"></i>
+                        </a>
+                        <ul class="pl-10 submenu">
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">包装标识DI</a></li>
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">SSCC管理</a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 标签管理 -->
+                    <li class="mb-1">
+                        <a href="#" class="flex items-center justify-between p-3 rounded-md hover:bg-gray-100 transition-colors menu-toggle">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-tags text-gray-500"></i>
+                                <span>标签管理</span>
+                            </div>
+                            <i class="fas fa-chevron-down text-xs text-gray-400"></i>
+                        </a>
+                        <ul class="pl-10 submenu">
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">标签设计(PRO)</a></li>
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">标签设计</a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 帮助中心 -->
+                    <li class="mb-1">
+                        <a href="#" class="flex items-center justify-between p-3 rounded-md hover:bg-gray-100 transition-colors menu-toggle">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-question-circle text-gray-500"></i>
+                                <span>帮助中心</span>
+                            </div>
+                            <i class="fas fa-chevron-down text-xs text-gray-400"></i>
+                        </a>
+                        <ul class="pl-10 submenu">
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">在线文档</a></li>
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">常见问题</a></li>
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">反馈中心</a></li>
+                            <li><a href="#" class="block p-2 rounded-md hover:bg-gray-100 transition-colors">系统公告</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- 顶部导航 -->
+            <header class="bg-white shadow-sm p-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-bars text-gray-600 cursor-pointer"></i>
+                    <div class="flex items-center gap-1 text-sm text-gray-600" id="breadcrumbs">
+                        <span class="hover:text-primary cursor-pointer">首页</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-4">
+                        <button class="text-gray-600 hover:text-primary transition-colors">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <button class="text-gray-600 hover:text-primary transition-colors">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="text-gray-600 hover:text-primary transition-colors relative">
+                            <i class="fas fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
+                        </button>
+                        <!-- 下拉菜单容器 -->
+                        <div class="relative" id="userMenuContainer">
+                            <button class="flex items-center gap-2 focus:outline-none" id="userMenuButton">
+                                <div class="w-10 h-10 rounded-full bg-primary/10 overflow-hidden flex items-center justify-center">
+                                    <img src="https://sc.udipt.com/assets/png/avatar-c9f22785.png" alt="用户头像" class="w-full h-full object-cover">
+                                </div>
+                                <div class="text-sm text-gray-600 flex items-center gap-1">
+                                    <span class="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium">peter</span>
+                                    <i class="fas fa-chevron-down text-xs text-gray-400"></i>
+                                </div>
+                            </button>
+                            <!-- 下拉菜单 -->
+                            <div class="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg py-1 hidden z-20" id="userMenu">
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">首页</a>
+                                <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">个人中心</a>
+                                <div class="px-4 py-2 text-sm text-gray-500 border-t border-gray-100">版本: 6.2.1</div>
+                                <a href="#" class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100" id="logout-button">退出登录</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 标签页导航 -->
+            <div class="bg-white border-b flex overflow-x-auto" id="tabNavigation">
+                <div class="flex p-1">
+                    <div class="tab-item px-4 py-2 rounded-md bg-primary/10 text-primary flex items-center gap-1 mr-1" data-module="首页">
+                        <span>首页</span>
+                        <button class="tab-close ml-1 text-primary hover:text-red-500"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主要内容 -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <div class="grid grid-cols-12 gap-6">
+                    <!-- 用户信息 -->
+                    <div class="col-span-12 lg:col-span-3">
+                        <div class="stat-card h-full flex flex-col">
+                            <div class="flex flex-row items-start px-2 py-4 gap-4">
+                                <div class="w-20 h-20 rounded-full bg-primary/10 overflow-hidden flex items-center justify-center flex-shrink-0">
+                                    <img src="https://sc.udipt.com/assets/png/avatar-c9f22785.png" alt="用户头像" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex flex-col justify-center">
+                                    <h3 class="text-xl font-semibold mb-1">peter</h3>
+                                    <p class="text-sm text-gray-500 mb-2">2029-02-07 到期</p>
+                                    <p class="text-sm text-gray-600 mb-1 flex items-center">
+                                        <i class="fas fa-building mr-1 text-gray-400"></i> 
+                                        实信医疗器械（上海）有限公司
+                                    </p>
+                                    <p class="text-sm text-gray-600 flex items-center">
+                                        <i class="fas fa-phone mr-1 text-gray-400"></i> 
+                                        18502112912
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-auto pt-4 border-t">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-sm text-primary font-medium">2029/02/07 到期</span>
+                                </div>
+                                <div class="text-xs text-gray-500 mb-2">剩余：1271天</div>
+                                <div class="progress-bar">
+                                    <div class="progress-value" style="width: 75%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右侧区域 -->
+                    <div class="col-span-12 lg:col-span-9 flex flex-col gap-6">
+                        <!-- 常用功能 -->
+                        <div class="stat-card">
+                            <h3 class="text-lg font-semibold mb-4">常用功能</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                <div class="quick-access-item">
+                                    <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-2">
+                                        <i class="fas fa-barcode text-blue-500 text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">产品标识DI</span>
+                                </div>
+                                <div class="quick-access-item">
+                                    <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-2">
+                                        <i class="fas fa-industry text-green-500 text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">生产标识PI</span>
+                                </div>
+                                <div class="quick-access-item">
+                                    <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mb-2">
+                                        <i class="fas fa-box-open text-purple-500 text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">包装标识DI</span>
+                                </div>
+                                <div class="quick-access-item">
+                                    <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mb-2">
+                                        <i class="fas fa-search text-yellow-500 text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium">UDI数据查询</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 三个紧凑数据模块 -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- DI总数模块 -->
+                            <div class="compact-stat-card">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h3 class="text-base font-semibold">DI总数</h3>
+                                    <div class="flex gap-1">
+                                        <button class="px-2 py-0.5 text-xs bg-primary/10 text-primary rounded">DI</button>
+                                        <button class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded hover:bg-gray-200">包装</button>
+                                        <button class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded hover:bg-gray-200">销售</button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="text-center">
+                                        <div class="text-2xl font-bold text-primary mb-1">1589</div>
+                                        <div class="text-xs text-gray-500">总数量</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-xl font-bold text-gray-700 mb-1">887</div>
+                                        <div class="text-xs text-gray-500">包装</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-xl font-bold text-gray-700 mb-1">702</div>
+                                        <div class="text-xs text-gray-500">销售单元</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- UDI生成数量模块 -->
+                            <div class="compact-stat-card">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h3 class="text-base font-semibold">UDI生成数量</h3>
+                                    <div class="flex gap-1">
+                                        <button class="px-2 py-0.5 text-xs bg-primary/10 text-primary rounded">全部</button>
+                                        <button class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded hover:bg-gray-200">本月</button>
+                                        <button class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded hover:bg-gray-200">今日</button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="text-center">
+                                        <div class="text-2xl font-bold text-primary mb-1">989</div>
+                                        <div class="text-xs text-gray-500">UDI</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-xl font-bold text-gray-700 mb-1">346</div>
+                                        <div class="text-xs text-gray-500">包装</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-xl font-bold text-gray-700 mb-1">643</div>
+                                        <div class="text-xs text-gray-500">销售单元</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- UDI生产数量模块 -->
+                            <div class="compact-stat-card">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h3 class="text-base font-semibold">UDI生产数量</h3>
+                                    <div class="flex gap-1">
+                                        <button class="px-2 py-0.5 text-xs bg-primary/10 text-primary rounded">全部</button>
+                                        <button class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded hover:bg-gray-200">本月</button>
+                                        <button class="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded hover:bg-gray-200">今日</button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="text-center">
+                                        <div class="text-2xl font-bold text-primary mb-1">989</div>
+                                        <div class="text-xs text-gray-500">生产</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-xl font-bold text-gray-700 mb-1">346</div>
+                                        <div class="text-xs text-gray-500">包装</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-xl font-bold text-gray-700 mb-1">648</div>
+                                        <div class="text-xs text-gray-500">销售单元</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 最新公告和编码中心通报统计 -->
+                    <div class="col-span-12 lg:col-span-3">
+                        <div class="stat-card mb-6">
+                            <h3 class="text-lg font-semibold mb-4 flex justify-between items-center">
+                                <span>最新公告</span>
+                                <a href="#" class="text-sm text-primary hover:underline">查看更多</a>
+                            </h3>
+                            <ul class="space-y-3">
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-red-100 text-red-500">1</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">UDI服务平台v6.2.0版本更新公告</a>
+                                </li>
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-orange-100 text-orange-500">2</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">UDI服务平台v6.1.1版本更新公告</a>
+                                </li>
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-yellow-100 text-yellow-500">3</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">2025-07-14全新版本V6更新公告！！</a>
+                                </li>
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-green-100 text-green-500">4</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">UDI服务平台v5.9.0更新通告</a>
+                                </li>
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-blue-100 text-blue-500">5</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">版本V5.8.0更新公告</a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 常见问题 -->
+                        <div class="stat-card">
+                            <h3 class="text-lg font-semibold mb-4">常见问题</h3>
+                            <ul class="space-y-3">
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-gray-100 text-gray-500">1</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">系统的标准模块操作手册在哪下载？</a>
+                                </li>
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-gray-100 text-gray-500">2</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">如何添加产品标识DI？</a>
+                                </li>
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-gray-100 text-gray-500">3</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">如何打印标签？</a>
+                                </li>
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-gray-100 text-gray-500">4</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">如何上传到数据源、GS1编码中心？</a>
+                                </li>
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-gray-100 text-gray-500">5</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">系统的增值模块操作手册在哪下载？</a>
+                                </li>
+                                <li class="notification-item">
+                                    <span class="notification-badge bg-gray-100 text-gray-500">6</span>
+                                    <a href="#" class="text-sm hover:text-primary transition-colors">如何批量导出UDI？</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 编码中心通报统计 -->
+                    <div class="col-span-12 lg:col-span-9">
+                        <div class="stat-card mb-6" style="height: 340px;">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-base font-semibold">编码中心通报统计</h3>
+                                <div class="flex gap-2">
+                                    <button class="px-3 py-1 text-sm bg-primary/10 text-primary rounded-full tab-active">全部</button>
+                                    <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200">销售单元</button>
+                                    <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200">包装</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-center gap-8">
+                                <div class="chart-container w-1/2" style="height: 200px;">
+                                    <canvas id="codeCenterChart"></canvas>
+                                </div>
+                                <div class="w-1/2 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-gray-300"></span>
+                                            <span class="text-sm">未同步</span>
+                                        </div>
+                                        <span class="text-sm font-medium">1590</span>
+                                        <span class="text-sm text-gray-500">100.0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-blue-400"></span>
+                                            <span class="text-sm">同步中</span>
+                                        </div>
+                                        <span class="text-sm font-medium">0</span>
+                                        <span class="text-sm text-gray-500">0.0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-green-400"></span>
+                                            <span class="text-sm">成功</span>
+                                        </div>
+                                        <span class="text-sm font-medium">0</span>
+                                        <span class="text-sm text-gray-500">0.0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-red-400"></span>
+                                            <span class="text-sm">失败</span>
+                                        </div>
+                                        <span class="text-sm font-medium">0</span>
+                                        <span class="text-sm text-gray-500">0.0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 药监提交统计 -->
+                        <div class="compact-stat-card mb-6" style="height: 385px;">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-base font-semibold">药监提交统计</h3>
+                                <div class="flex gap-2">
+                                    <button class="px-3 py-1 text-sm bg-primary/10 text-primary rounded-full tab-active">全部</button>
+                                    <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200">销售单元</button>
+                                    <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200">包装</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-center gap-8">
+                                <div class="chart-container w-1/2" style="height: 200px;">
+                                    <canvas id="drugAdminChart"></canvas>
+                                </div>
+                                <div class="w-1/2 space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-gray-300"></span>
+                                            <span class="text-sm">未提交</span>
+                                        </div>
+                                        <span class="text-sm font-medium">0</span>
+                                        <span class="text-sm text-gray-500">0.0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-blue-400"></span>
+                                            <span class="text-sm">未生效数据</span>
+                                        </div>
+                                        <span class="text-sm font-medium">0</span>
+                                        <span class="text-sm text-gray-500">0.0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-green-400"></span>
+                                            <span class="text-sm">审核中</span>
+                                        </div>
+                                        <span class="text-sm font-medium">0</span>
+                                        <span class="text-sm text-gray-500">0.0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-red-400"></span>
+                                            <span class="text-sm">失败</span>
+                                        </div>
+                                        <span class="text-sm font-medium">0</span>
+                                        <span class="text-sm text-gray-500">0.0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-yellow-400"></span>
+                                            <span class="text-sm">再次驳回审核</span>
+                                        </div>
+                                        <span class="text-sm font-medium">0</span>
+                                        <span class="text-sm text-gray-500">0.0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-purple-400"></span>
+                                            <span class="text-sm">生成失败</span>
+                                        </div>
+                                        <span class="text-sm font-medium">0</span>
+                                        <span class="text-sm text-gray-500">0.0%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <span class="inline-block w-3 h-3 rounded-full bg-orange-400"></span>
+                                            <span class="text-sm">未创建药监数据</span>
+                                        </div>
+                                        <span class="text-sm font-medium">1590</span>
+                                        <span class="text-sm text-gray-500">100.0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 底部统计卡片 -->
+                    <div class="col-span-12 grid grid-cols-1 md:grid-cols-1 gap-6">
+                        <!-- UDI生成趋势 -->
+                        <div class="col-span-12">
+                            <div class="stat-card">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="text-lg font-semibold">UDI生成趋势</h3>
+                                    <div class="flex gap-2">
+                                        <button class="px-3 py-1 text-sm bg-primary/10 text-primary rounded-full tab-active">本月</button>
+                                        <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200">本季</button>
+                                        <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200">本年</button>
+                                    </div>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="trendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- 页脚 -->
+            <footer class="bg-white border-t py-3 px-6 text-center text-sm text-gray-500">
+                <p>Copyright ©2002-2025 All Rights Reserved 版权所有: 实信医疗器械（上海）有限公司</p>
+                <p>全国服务热线：4008-699-766</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // IndexedDB工具函数
+        const dbName = 'UDIServiceDB';
+        const dbVersion = 1;
+
+        // 打开数据库
+        function openDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(dbName, dbVersion);
+                
+                request.onupgradeneeded = function(event) {
+                    const db = event.target.result;
+                    // 创建用户信息存储对象
+                    db.createObjectStore('userInfo', { keyPath: 'id' });
+                    // 创建其他存储对象...
+                };
+                
+                request.onsuccess = function(event) {
+                    resolve(event.target.result);
+                };
+                
+                request.onerror = function(event) {
+                    reject(event.target.error);
+                };
+            });
+        }
+
+        // 存储用户信息
+        function saveUserInfo(userInfo) {
+            return openDatabase()
+                .then(db => {
+                    return new Promise((resolve, reject) => {
+                        const transaction = db.transaction(['userInfo'], 'readwrite');
+                        const store = transaction.objectStore('userInfo');
+                        const request = store.put(userInfo);
+                        
+                        request.onsuccess = function() {
+                            resolve();
+                        };
+                        
+                        request.onerror = function(event) {
+                            reject(event.target.error);
+                        };
+                    });
+                });
+        }
+
+        // 读取用户信息
+        function getUserInfo() {
+            return openDatabase()
+                .then(db => {
+                    return new Promise((resolve, reject) => {
+                        const transaction = db.transaction(['userInfo'], 'readonly');
+                        const store = transaction.objectStore('userInfo');
+                        const request = store.getAll();
+                        
+                        request.onsuccess = function(event) {
+                            resolve(event.target.result[0] || null);
+                        };
+                        
+                        request.onerror = function(event) {
+                            reject(event.target.error);
+                        };
+                    });
+                });
+        }
+
+        // 清除用户信息
+        function clearUserInfo() {
+            return openDatabase()
+                .then(db => {
+                    return new Promise((resolve, reject) => {
+                        const transaction = db.transaction(['userInfo'], 'readwrite');
+                        const store = transaction.objectStore('userInfo');
+                        const request = store.clear();
+                        
+                        request.onsuccess = function() {
+                            resolve();
+                        };
+                        
+                        request.onerror = function(event) {
+                            reject(event.target.error);
+                        };
+                    });
+                });
+        }
+
+        // 页面切换功能
+        const loginPage = document.getElementById('login-page');
+        const mainPage = document.getElementById('main-page');
+        const loginButton = document.getElementById('login-button');
+        const logoutButton = document.getElementById('logout-button');
+        
+        // 页面加载时检查登录状态
+        window.addEventListener('load', function() {
+            const token = localStorage.getItem('token');
+            if (token) {
+                // 验证token有效性
+                fetch('https://api.yourservice.com/validate-token', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // token有效，显示主页面
+                        loginPage.style.display = 'none';
+                        mainPage.style.display = 'flex';
+                        initMainPage();
+                    } else {
+                        // token无效，清除存储并显示登录页面
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('userInfo');
+                        loginPage.style.display = 'flex';
+                        mainPage.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('验证token失败:', error);
+                    // 网络错误时，假设token有效，显示主页面
+                    loginPage.style.display = 'none';
+                    mainPage.style.display = 'flex';
+                    initMainPage();
+                });
+            } else {
+                // 未登录，显示登录页面
+                loginPage.style.display = 'flex';
+                mainPage.style.display = 'none';
+            }
+        });
+        // 注册相关元素
+        const registerLink = document.getElementById('register-link');
+        const registerModal = document.getElementById('register-modal');
+        const closeRegister = document.getElementById('close-register');
+        const registerForm = document.getElementById('register-form');
+        const sendCodeButton = document.getElementById('send-code');
+        const toggleRegisterPassword = document.getElementById('toggle-register-password');
+        const registerPassword = document.getElementById('register-password');
+        const toggleRegisterConfirmPassword = document.getElementById('toggle-register-confirm-password');
+        const registerConfirmPassword = document.getElementById('register-confirm-password');
+        // 帮助中心相关元素
+        const helpCenterLink = document.getElementById('help-center-link');
+        const helpCenterModal = document.getElementById('help-center-modal');
+        const closeHelpCenter = document.getElementById('close-help-center');
+
+        // 注册模态框控制
+        if (registerLink && registerModal && closeRegister) {
+            registerLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                registerModal.classList.remove('hidden');
+            });
+
+            closeRegister.addEventListener('click', function() {
+                registerModal.classList.add('hidden');
+            });
+
+            // 点击模态框外部关闭
+            registerModal.addEventListener('click', function(e) {
+                if (e.target === registerModal) {
+                    registerModal.classList.add('hidden');
+                }
+            });
+        }
+
+        // 帮助中心模态框控制
+        if (helpCenterLink && helpCenterModal && closeHelpCenter) {
+            helpCenterLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                helpCenterModal.classList.remove('hidden');
+            });
+
+            closeHelpCenter.addEventListener('click', function() {
+                helpCenterModal.classList.add('hidden');
+            });
+
+            // 点击模态框外部关闭
+            helpCenterModal.addEventListener('click', function(e) {
+                if (e.target === helpCenterModal) {
+                    helpCenterModal.classList.add('hidden');
+                }
+            });
+        }
+
+        // 注册表单密码显示/隐藏
+        if (toggleRegisterPassword && registerPassword) {
+            toggleRegisterPassword.addEventListener('click', function() {
+                const type = registerPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                registerPassword.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+        }
+
+        if (toggleRegisterConfirmPassword && registerConfirmPassword) {
+            toggleRegisterConfirmPassword.addEventListener('click', function() {
+                const type = registerConfirmPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+                registerConfirmPassword.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+        }
+
+        // 发送验证码功能
+        if (sendCodeButton) {
+            sendCodeButton.addEventListener('click', function() {
+                const phoneInput = document.getElementById('register-phone');
+                const phone = phoneInput.value.trim();
+
+                if (!phone) {
+                    alert('请输入手机号');
+                    return;
+                }
+
+                // 简单的手机号验证
+                if (!/^1[3-9]\d{9}$/.test(phone)) {
+                    alert('请输入有效的手机号');
+                    return;
+                }
+
+                // 模拟发送验证码
+                let countdown = 60;
+                this.disabled = true;
+                this.textContent = `重新发送(${countdown}s)`;
+
+                const timer = setInterval(() => {
+                    countdown--;
+                    this.textContent = `重新发送(${countdown}s)`;
+
+                    if (countdown <= 0) {
+                        clearInterval(timer);
+                        this.disabled = false;
+                        this.textContent = '获取验证码';
+                    }
+                }, 1000);
+
+                // 在实际应用中，这里应该发送请求到后端获取验证码
+                alert('验证码已发送到您的手机，请注意查收');
+            });
+        }
+
+        // 注册表单提交
+        if (registerForm) {
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const phone = document.getElementById('register-phone').value.trim();
+                const code = document.getElementById('register-code').value.trim();
+                const password = registerPassword.value.trim();
+                const confirmPassword = registerConfirmPassword.value.trim();
+
+                // 验证表单
+                if (!phone || !code || !password || !confirmPassword) {
+                    alert('请填写所有必填字段');
+                    return;
+                }
+
+                if (!/^1[3-9]\d{9}$/.test(phone)) {
+                    alert('请输入有效的手机号');
+                    return;
+                }
+
+                if (code.length !== 6 || !/^\d{6}$/.test(code)) {
+                    alert('请输入有效的6位验证码');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    alert('密码长度不能少于6位');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    alert('两次输入的密码不一致');
+                    return;
+                }
+
+                // 模拟注册成功
+                alert('注册成功！');
+                registerModal.classList.add('hidden');
+
+                // 自动填充手机号到登录表单
+                document.getElementById('username').value = phone;
+                document.getElementById('password').value = password;
+            });
+        }
+
+        // 确保登录逻辑支持手机号登录（原代码已支持，这里强化验证）
+        if (loginButton) {
+            loginButton.addEventListener('click', function() {
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                if(username.trim() === '' || password.trim() === '') {
+                    alert('请输入账号和密码！');
+                    return;
+                }
+
+                // 强化手机号验证
+                if (!/^1[3-9]\d{9}$/.test(username.trim())) {
+                    alert('请输入有效的手机号作为账号');
+                    return;
+                }
+
+                // 检查网络连接
+                if (!navigator.onLine) {
+                    alert('当前网络不可用，请检查网络连接后重试。');
+                    return;
+                }
+
+                // 发送登录请求到REST API
+                this.textContent = '登录中...';
+                this.disabled = true;
+
+                // 保存this引用以便在回调中使用
+                const button = this;
+                const maxRetries = 2; // 最大重试次数
+                let retries = 0;
+
+                // 登录请求函数
+                function loginRequest() {
+                    // 设置请求超时
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+                    return fetch('https://api.yourservice.com/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        }),
+                        signal: controller.signal
+                    })
+                    .finally(() => clearTimeout(timeoutId));
+                }
+
+                // 执行登录请求并处理响应
+                function executeLogin() {
+                    loginRequest()
+                    .then(response => {
+                        if (!response.ok) {
+                            // 处理HTTP错误
+                            return response.json()
+                                .then(errorData => {
+                                    throw new Error(errorData.message || `HTTP错误: ${response.status} ${response.statusText}`);
+                                })
+                                .catch(() => {
+                                    throw new Error(`HTTP错误: ${response.status} ${response.statusText}`);
+                                });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // 登录成功，存储token和用户信息到localStorage
+                        localStorage.setItem('token', data.token);
+                        localStorage.setItem('userInfo', JSON.stringify(data.userInfo));
+
+                        // 隐藏登录页面，显示主页面
+                        loginPage.style.display = 'none';
+                        mainPage.style.display = 'flex';
+
+                        // 初始化主页面的功能
+                        initMainPage();
+
+                        button.textContent = '登 录';
+                        button.disabled = false;
+                    })
+                    .catch(error => {
+                        console.error('登录错误详情:', error);
+                        
+                        // 处理超时错误
+                        if (error.name === 'AbortError') {
+                            if (retries < maxRetries) {
+                                retries++;
+                                console.log(`请求超时，正在进行第${retries}次重试...`);
+                                button.textContent = `登录中(${retries}/${maxRetries})...`;
+                                return executeLogin();
+                            } else {
+                                alert('登录请求超时，请稍后重试。');
+                            }
+                        } 
+                        // 处理网络错误
+                        else if (error.message.includes('Failed to fetch')) {
+                            if (retries < maxRetries) {
+                                retries++;
+                                console.log(`网络错误，正在进行第${retries}次重试...`);
+                                button.textContent = `登录中(${retries}/${maxRetries})...`;
+                                return executeLogin();
+                            } else {
+                                alert('无法连接到服务器，请检查网络连接或API地址是否正确。\n\n建议：\n1. 检查您的网络连接\n2. 确认API地址是否正确\n3. 稍后重试');
+                            }
+                        } 
+                        // 其他错误
+                        else {
+                            alert('登录失败: ' + error.message);
+                        }
+                        
+                        button.textContent = '登 录';
+                        button.disabled = false;
+                    });
+                }
+
+                // 开始执行登录
+                executeLogin();
+            });
+        }
+
+        // 退出登录功能
+        if (logoutButton) {
+            logoutButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // 显示确认对话框
+                if (confirm('确定要退出登录吗？')) {
+                    // 清除本地存储的用户信息
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('userInfo');
+                     
+                    // 隐藏主页面，显示登录页面
+                    mainPage.style.display = 'none';
+                    loginPage.style.display = 'flex';
+                    
+                    // 清空密码字段
+                    document.getElementById('password').value = '';
+                }
+            });
+        }
+
+        // 密码显示/隐藏功能
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#password');
+        
+        if (togglePassword && password) {
+            togglePassword.addEventListener('click', function() {
+                const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+                password.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+        }
+
+        // 初始化主页面功能
+        function initMainPage() {
+            // 建立WebSocket连接
+            const token = localStorage.getItem('token');
+            if (token) {
+                // 使用wss协议和token进行认证
+                const socket = new WebSocket(`wss://api.yourservice.com/ws?token=${token}`);
+                
+                socket.onopen = function() {
+                    console.log('WebSocket连接已建立');
+                };
+                
+                socket.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    // 处理接收到的消息
+                    console.log('收到消息:', data);
+                    // 根据消息类型执行不同操作
+                    handleWebSocketMessage(data);
+                };
+                
+                socket.onclose = function() {
+                    console.log('WebSocket连接已关闭');
+                    // 可以在这里实现重连逻辑
+                };
+                
+                socket.onerror = function(error) {
+                    console.error('WebSocket错误:', error);
+                };
+                
+                // 存储socket对象供全局使用
+                window.appSocket = socket;
+            }
+
+            // 菜单展开/收起功能
+            document.querySelectorAll('.menu-toggle').forEach(toggle => {
+                toggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const submenu = this.nextElementSibling;
+                    submenu.classList.toggle('open');
+                    const icon = this.querySelector('.fa-chevron-down');
+                    icon.classList.toggle('fa-chevron-down');
+                    icon.classList.toggle('fa-chevron-up');
+                });
+            });
+
+            // 初始化编码中心通报统计图表
+            const codeCenterCtx = document.getElementById('codeCenterChart').getContext('2d');
+            const codeCenterChart = new Chart(codeCenterCtx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [1590, 0, 0, 0],
+                        backgroundColor: ['#808080', '#60A5FA', '#34C759', '#FF3B30'],
+                        borderWidth: 0,
+                        cutout: '70%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {display: false},
+                        tooltip: {enabled: false}
+                    },
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true
+                    }
+                }
+            });
+
+            // 初始化药监提交统计图表
+            const drugAdminCtx = document.getElementById('drugAdminChart').getContext('2d');
+            const drugAdminChart = new Chart(drugAdminCtx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [1590, 0, 0, 0, 0, 0, 0],
+                        backgroundColor: ['#FF9500', '#808080', '#60A5FA', '#34C759', '#FF3B30', '#FFCC00', '#AF52DE'],
+                        borderWidth: 0,
+                        cutout: '70%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {display: false},
+                        tooltip: {enabled: false}
+                    },
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true
+                    }
+                }
+            });
+
+            // 添加中心文本
+            function addCenterText(chart, text) {
+                Chart.register({
+                    id: 'centerText',
+                    beforeDraw: function(chart) {
+                        if (chart.config.type === 'doughnut') {
+                            const width = chart.width;
+                            const height = chart.height;
+                            const ctx = chart.ctx;
+
+                            ctx.restore();
+                            ctx.font = 'bold 2.5rem sans-serif';
+                            ctx.textBaseline = 'middle';
+
+                            const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                            const textY = height / 2;
+
+                            ctx.fillStyle = '#000000';
+                            ctx.fillText(text, textX, textY);
+                            ctx.save();
+                        }
+                    }
+                });
+            }
+
+            addCenterText(codeCenterChart, '1590');
+            addCenterText(drugAdminChart, '1590');
+
+            // 初始化趋势图表
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            const trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1', '5', '10', '15', '20', '25', '30'],
+                    datasets: [{
+                        label: 'UDI生成数量',
+                        data: [120, 190, 150, 220, 180, 250, 300],
+                        borderColor: '#0EADB7',
+                        backgroundColor: 'rgba(14, 173, 183, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            titleFont: {
+                                size: 14
+                            },
+                            bodyFont: {
+                                size: 13
+                            },
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                stepSize: 100
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 标签页切换功能
+            document.querySelectorAll('.tab-active, .bg-gray-100').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const parent = this.parentElement;
+                    parent.querySelectorAll('button').forEach(btn => {
+                        btn.classList.remove('tab-active');
+                        btn.classList.add('bg-gray-100', 'text-gray-600');
+                    });
+                    this.classList.add('tab-active');
+                    this.classList.remove('bg-gray-100', 'text-gray-600');
+                });
+            });
+
+            // 用户菜单功能
+            const userMenuContainer = document.getElementById('userMenuContainer');
+            const userMenuButton = document.getElementById('userMenuButton');
+            const userMenu = document.getElementById('userMenu');
+
+            // 显示下拉菜单
+            function showMenu() {
+                userMenu.classList.remove('hidden');
+            }
+
+            // 隐藏下拉菜单
+            function hideMenu() {
+                // 使用setTimeout来允许鼠标从按钮移动到菜单
+                setTimeout(() => {
+                    if (!userMenuContainer.matches(':hover') && !userMenuButton.matches(':hover')) {
+                        userMenu.classList.add('hidden');
+                    }
+                }, 200);
+            }
+
+            // 添加事件监听器
+            userMenuButton.addEventListener('mouseenter', showMenu);
+            userMenuContainer.addEventListener('mouseleave', hideMenu);
+
+            // 确保点击页面其他地方时菜单关闭
+            document.addEventListener('click', (e) => {
+                if (!userMenuContainer.contains(e.target)) {
+                    userMenu.classList.add('hidden');
+                }
+            });
+
+            // 导航功能实现
+            const breadcrumbs = document.getElementById('breadcrumbs');
+            const tabNavigation = document.getElementById('tabNavigation').querySelector('.flex');
+            let activeModule = '首页';
+
+            // 更新现有标签页显示
+            function updateExistingTabs() {
+                tabNavigation.querySelectorAll('.tab-item').forEach(tab => {
+                    const moduleName = tab.getAttribute('data-module');
+                    let tabText = moduleName;
+                    if (moduleName.includes('/')) {
+                        tabText = moduleName.split('/')[1];
+                    }
+                    tab.querySelector('span').textContent = tabText;
+                });
+            }
+
+            // 页面加载完成后更新现有标签页
+            updateExistingTabs();
+
+            // 为侧边栏菜单项添加点击事件
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                if (link.querySelector('.fa-chevron-down') === null && link.parentElement.parentElement.classList.contains('submenu')) {
+                    // 子菜单项
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const submenuText = this.textContent.trim();
+                        const parentMenu = this.closest('.submenu').previousElementSibling.querySelector('span').textContent.trim();
+                        updateNavigation(parentMenu, submenuText);
+                    });
+                } else if (!link.classList.contains('menu-toggle')) {
+                    // 顶级菜单项（非切换按钮）
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const menuText = this.querySelector('span').textContent.trim();
+                        updateNavigation('', menuText);
+                    });
+                }
+            });
+
+            // 更新导航
+            function updateNavigation(parent, child) {
+                let moduleName = child;
+                let breadcrumbHtml = '<span class="hover:text-primary cursor-pointer" data-module="首页">首页</span>';
+
+                if (parent) {
+                    moduleName = `${parent}/${child}`;
+                    breadcrumbHtml += ' <i class="fas fa-chevron-right text-xs text-gray-400"></i> ';
+                    breadcrumbHtml += `<span class="hover:text-primary cursor-pointer" data-module="${parent}">${parent}</span>`;
+                    breadcrumbHtml += ' <i class="fas fa-chevron-right text-xs text-gray-400"></i> ';
+                    breadcrumbHtml += `<span class="text-primary" data-module="${moduleName}">${child}</span>`;
+                } else if (child !== '首页') {
+                    breadcrumbHtml += ' <i class="fas fa-chevron-right text-xs text-gray-400"></i> ';
+                    breadcrumbHtml += `<span class="text-primary" data-module="${moduleName}">${child}</span>`;
+                }
+
+                breadcrumbs.innerHTML = breadcrumbHtml;
+                updateTabs(moduleName);
+                activeModule = moduleName;
+
+                // 为面包屑项添加点击事件
+            breadcrumbs.querySelectorAll('span').forEach(item => {
+                item.addEventListener('click', function() {
+                    const module = this.getAttribute('data-module');
+                    if (module.includes('/')) {
+                        const parts = module.split('/');
+                        updateNavigation(parts[0], parts[1]);
+                    } else {
+                        updateNavigation('', module);
+                    }
+                });
+            });
+        }
+
+        // 添加消息处理函数
+        function handleWebSocketMessage(data) {
+            // 根据消息类型处理
+            switch(data.type) {
+                case 'notification':
+                    // 处理通知
+                    showNotification(data.content);
+                    break;
+                case 'data_update':
+                    // 处理数据更新
+                    updateData(data.payload);
+                    break;
+                // 其他消息类型...
+                default:
+                    console.log('未知消息类型:', data);
+            }
+        }
+
+            // 更新标签页
+            function updateTabs(moduleName) {
+                // 检查标签页是否已存在
+                let tabExists = false;
+                tabNavigation.querySelectorAll('.tab-item').forEach(tab => {
+                    if (tab.getAttribute('data-module') === moduleName) {
+                        tabExists = true;
+                        // 激活当前标签页
+                        tabNavigation.querySelectorAll('.tab-item').forEach(t => {
+                            t.classList.remove('bg-primary/10', 'text-primary');
+                            t.classList.add('bg-gray-100', 'text-gray-600');
+                        });
+                        tab.classList.remove('bg-gray-100', 'text-gray-600');
+                        tab.classList.add('bg-primary/10', 'text-primary');
+                    }
+                });
+
+                // 如果标签页不存在，添加新标签页
+                if (!tabExists) {
+                    const newTab = document.createElement('div');
+                    newTab.className = 'tab-item px-4 py-2 rounded-md bg-primary/10 text-primary flex items-center gap-1 mr-1';
+                    newTab.setAttribute('data-module', moduleName);
+                    // 提取子模块名称
+                    let tabText = moduleName;
+                    if (moduleName.includes('/')) {
+                        tabText = moduleName.split('/')[1];
+                    }
+                    
+                    newTab.innerHTML = `
+                        <span>${tabText}</span>
+                        <button class="tab-close ml-1 text-primary hover:text-red-500"><i class="fas fa-times"></i></button>
+                    `;
+                    tabNavigation.appendChild(newTab);
+
+                    // 为关闭按钮添加点击事件
+                    newTab.querySelector('.tab-close').addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const tabToRemove = this.closest('.tab-item');
+                        const moduleToRemove = tabToRemove.getAttribute('data-module');
+
+                        // 如果关闭的是当前激活的标签页，激活前一个标签页
+                        if (moduleToRemove === activeModule) {
+                            const tabs = tabNavigation.querySelectorAll('.tab-item');
+                            let index = Array.from(tabs).indexOf(tabToRemove);
+                            if (index > 0) {
+                                const prevTab = tabs[index - 1];
+                                const prevModule = prevTab.getAttribute('data-module');
+                                if (prevModule.includes('/')) {
+                                    const parts = prevModule.split('/');
+                                    updateNavigation(parts[0], parts[1]);
+                                } else {
+                                    updateNavigation('', prevModule);
+                                }
+                            } else {
+                                updateNavigation('', '首页');
+                            }
+                        }
+
+                        tabToRemove.remove();
+                    });
+
+                    // 为标签页添加点击事件
+                    newTab.addEventListener('click', function() {
+                        const module = this.getAttribute('data-module');
+                        if (module.includes('/')) {
+                            const parts = module.split('/');
+                            updateNavigation(parts[0], parts[1]);
+                        } else {
+                            updateNavigation('', module);
+                        }
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
